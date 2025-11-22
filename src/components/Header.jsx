@@ -1,30 +1,31 @@
+// src/components/Header.jsx
 import React from 'react';
-import { FiMenu } from 'react-icons/fi';
+import { NavLink } from 'react-router-dom';
+import { Layers, Download } from 'lucide-react';
 
-const Header = ({ isSidebarCollapsed, toggleSidebar, isMobile }) => {
+const Header = () => {
   return (
-    <header className={`header ${isMobile ? 'mobile' : ''}`}>
-      {/* Left – Mobile Hamburger Menu */}
-      {isMobile && (
-        <button className="header-toggle-mobile" onClick={toggleSidebar}>
-          <FiMenu />
-        </button>
-      )}
-
-      {/* Center – Title */}
-      <div className="header-title-wrap">
-        <div className="header-title">
-          <span className="header-title-pill">FMCG AI Studio</span>
+    <header className="header">
+      <NavLink to="/" className="header-logo">
+        <div className="logo-icon">
+          <Layers size={24} />
         </div>
-      </div>
+        <div className="logo-text">
+          <h1>TEXTILE-AI</h1>
+        </div>
+      </NavLink>
 
-      {/* Right – Download App */}
-      <a
-        href="/app-release.apk"   // <- file path (see note below)
-        download="FMCG-AI-Studio.apk"
+      <nav className="header-nav">
+        <NavLink to="/feature-1">Fabric Inspection</NavLink>
+        <NavLink to="/feature-2">Optimization Copilot</NavLink>
+      </nav>
+
+      <a 
+        href="/app-release.apk" 
+        download="Textile-AI-Studio.apk"
         className="header-download-btn"
       >
-        Download App
+        <Download size={18} /> <span>Download App</span>
       </a>
     </header>
   );

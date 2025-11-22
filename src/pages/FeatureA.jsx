@@ -1,396 +1,220 @@
 // src/pages/FeatureA.jsx
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import {
-  FiFilter,
-  FiDownload,
-  FiDollarSign,
-  FiPackage,
-  FiBarChart2,
-  FiHeart,
-  FiArrowUp,
-  FiArrowDown,
-} from "react-icons/fi";
-import {
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  Tooltip,
-  Legend,
-  CartesianGrid,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts";
-import { generateTrendForecast } from "../api.js";
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell } from "recharts";
+import { Activity, AlertTriangle, CheckCircle, Layers, RefreshCw } from "lucide-react";
+import { generateTrendForecast } from "../api";
 
-const SENTIMENT_COLORS = [
-  "var(--accent-green)",
-  "var(--accent-yellow)",
-  "var(--accent-red)",
-];
+const COLORS = ["#34d399", "#f4ff4e", "#ff6b6b"];
 
-const StatBox = ({ title, value, change, changeType, icon, iconClass }) => {
-  const isPositive = changeType === "positive";
-  return (
-    <div className="stat-box">
-      <div className="stat-box-header">
-        <span className="stat-box-title">{title}</span>
-        <span className={`stat-box-icon ${iconClass}`}>{icon}</span>
-      </div>
-      <h2 className="stat-box-value">{value}</h2>
-      <div
-        className={`stat-box-change ${
-          isPositive ? "positive" : "negative"
-        }`}
-      >
-        {isPositive ? <FiArrowUp /> : <FiArrowDown />}
-        <span>{change}</span>
-      </div>
+const StatBox = ({ title, value, subtext, status }) => (
+  <div className="kpi-card" style={{textAlign: 'left'}}>
+    <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem'}}>
+      <span className="kpi-label" style={{marginBottom: 0}}>{title}</span>
+      {status === "Critical" ? <AlertTriangle color="var(--accent-alert)" size={20}/> : <CheckCircle color="var(--accent-green)" size={20}/>}
     </div>
-  );
-};
+    <h2 className="kpi-value">{value}</h2>
+    <p className="kpi-change">{subtext}</p>
+  </div>
+);
 
 const FeatureA = () => {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [category, setCategory] = useState("Denim");
+  const [region, setRegion] = useState("Line D3");
+  const [timeHorizon, setTimeHorizon] = useState("next 4 batches");
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
 
-  const [summary, setSummary] = useState(null);
-  const [forecastData, setForecastData] = useState([]);
-  const [sentimentData, setSentimentData] = useState([]);
-  const [trendsData, setTrendsData] = useState([]);
-  const [recommendationsData, setRecommendationsData] = useState([]);
-  const [priceInsights, setPriceInsights] = useState([]);
-  const [competitorInsights, setCompetitorInsights] = useState([]);
-  const [alerts, setAlerts] = useState([]);
-
-  useEffect(() => {
-    let mounted = true;
-
-    async function load() {
-      setLoading(true);
-      setError("");
-      try {
-        const data = await generateTrendForecast();
-        if (!mounted) return;
-        setSummary(data.summary || null);
-        setForecastData(data.forecastSeries || []);
-        setSentimentData(data.sentimentBreakdown || []);
-        setTrendsData(data.topTrends || []);
-        setRecommendationsData(data.recommendations || []);
-        setPriceInsights(data.pricePromotionInsights || []);
-        setCompetitorInsights(data.competitorInsights || []);
-        setAlerts(data.alerts || []);
-      } catch (err) {
-        console.error(err);
-        if (!mounted) return;
-        setError("Failed to load AI trend forecast. Please try again.");
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    }
-
-    load();
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const pageVariants = {
-    initial: { opacity: 0, y: 20 },
-    in: { opacity: 1, y: 0 },
-    out: { opacity: 0, y: -20 },
+  const loadForecast = async () => {
+    setLoading(true);
+    try {
+      const result = await generateTrendForecast({ category, region, timeHorizon });
+      setData(result);
+    } catch (err) { console.error(err); } 
+    finally { setLoading(false); }
   };
 
-  const containerVariants = {
-    initial: { opacity: 0 },
-    in: {
-      opacity: 1,
-      transition: { staggerChildren: 0.1 },
-    },
-  };
-
-  const hasData =
-    forecastData.length ||
-    sentimentData.length ||
-    trendsData.length ||
-    recommendationsData.length ||
-    priceInsights.length ||
-    competitorInsights.length ||
-    alerts.length;
+  useEffect(() => { loadForecast(); }, []);
 
   return (
-    <motion.div
-      initial="initial"
-      animate="in"
-      exit="out"
-      variants={pageVariants}
-      transition={{ duration: 0.3 }}
-      className="feature-a-page"
+    <motion.div 
+      className="page-wrapper"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }}
     >
-      <div className="page-header">
-        <h1>Multimodal Trend Forecasting</h1>
-        <div className="page-header-actions">
-          <button className="button">
-            <FiFilter />
-            <span>Scenario Filters</span>
-          </button>
-          <button className="button button-outline">
-            <FiDownload />
-            <span>Export Insights</span>
-          </button>
+      <div className="section-block" style={{display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+        <div>
+           <h1>Fabric Inspection</h1>
+           <p>Multimodal Analysis: CV + Sensors + QA Logs</p>
+        </div>
+        <button className="pill-button" onClick={loadForecast} disabled={loading}>
+          {loading ? <Activity className="spin" size={18}/> : <RefreshCw size={18}/>} 
+          {loading ? " Scanning..." : " Refresh Data"}
+        </button>
+      </div>
+
+      {/* Dark Dropdown Inputs */}
+      <div className="info-card section-block">
+        <div className="scenario-fields">
+           <div className="field-label">
+             Category
+             <select value={category} onChange={e => setCategory(e.target.value)}>
+               <option>Denim</option>
+               <option>Knit T-shirts</option>
+               <option>Technical Textiles</option>
+             </select>
+           </div>
+           <div className="field-label">
+             Production Line
+             <select value={region} onChange={e => setRegion(e.target.value)}>
+               <option>Line D3</option>
+               <option>Line A1</option>
+               <option>Finishing Unit</option>
+             </select>
+           </div>
+           <div className="field-label">
+             Horizon
+             <select value={timeHorizon} onChange={e => setTimeHorizon(e.target.value)}>
+               <option>next 4 batches</option>
+               <option>next shift</option>
+             </select>
+           </div>
         </div>
       </div>
 
-      {loading && (
-        <div className="loading-state">
-          <div className="spinner" />
-          <p>Letting the AI crunch sales, sentiment and trend signals...</p>
-        </div>
-      )}
-
-      {!loading && error && (
-        <div className="empty-state">
-          <p>{error}</p>
-        </div>
-      )}
-
-      {!loading && !error && !hasData && (
-        <div className="empty-state">
-          <p>No AI data returned. Try refreshing the page.</p>
-        </div>
-      )}
-
-      {!loading && !error && hasData && (
-        <motion.div
-          className="feature-a-grid"
-          variants={containerVariants}
-          initial="initial"
-          animate="in"
-        >
-          {/* KPI cards */}
-          <div className="stat-grid">
-            <StatBox
-              title="Total Forecasted Revenue"
-              value={summary?.totalForecastedRevenueLabel || "—"}
-              change={
-                summary?.totalForecastedRevenueChangeLabel ||
-                "vs previous period"
-              }
-              changeType="positive"
-              icon={<FiDollarSign />}
-              iconClass="blue"
+      {data && (
+        <>
+          {/* KPI Strip */}
+          <div className="kpi-strip-grid section-block">
+            <StatBox 
+              title="Batch Quality" 
+              value={data.summary.totalForecastedRevenueLabel} 
+              subtext={data.summary.totalForecastedRevenueChangeLabel} 
+              status="Normal"
             />
-            <StatBox
-              title={
-                summary?.hotSkuName
-                  ? `Hot SKU: ${summary.hotSkuName}`
-                  : "Hot SKU"
-              }
-              value={summary?.hotSkuUnitsLabel || "—"}
-              change={summary?.hotSkuChangeLabel || "vs last week"}
-              changeType="positive"
-              icon={<FiPackage />}
-              iconClass="blue"
+            <StatBox 
+              title="Line Status" 
+              value={data.summary.hotSkuUnitsLabel} 
+              subtext={data.summary.hotSkuChangeLabel} 
+              status="Normal"
             />
-            <StatBox
-              title="Emerging Trends"
-              value={summary?.emergingTrendsCountLabel || "—"}
-              change={summary?.emergingTrendsChangeLabel || "vs last month"}
-              changeType="positive"
-              icon={<FiBarChart2 />}
-              iconClass="purple"
-            />
-            <StatBox
-              title="Overall Sentiment"
-              value={summary?.overallSentimentLabel || "—"}
-              change={
-                summary?.overallSentimentChangeLabel || "vs last period"
-              }
-              changeType={
-                (summary?.overallSentimentChangeLabel || "")
-                  .trim()
-                  .startsWith("-")
-                  ? "negative"
-                  : "positive"
-              }
-              icon={<FiHeart />}
-              iconClass="green"
+            <StatBox 
+              title="Active Alerts" 
+              value={data.summary.emergingTrendsCountLabel} 
+              subtext={data.summary.emergingTrendsChangeLabel} 
+              status="Critical"
             />
           </div>
 
-          {/* SKU forecast chart */}
-          <div className="chart-card forecast-chart">
-            <h3 className="chart-card-title">
-              SKU Demand Forecast (Next 5 Weeks)
-            </h3>
-            <ResponsiveContainer width="100%" height={400}>
-              <LineChart data={forecastData}>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="var(--border-color)"
-                />
-                <XAxis dataKey="name" stroke="var(--text-secondary)" />
-                <YAxis stroke="var(--text-secondary)" />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--bg-glass)",
-                    border: "1px solid var(--border-color)",
-                    borderRadius: "8px",
-                  }}
-                />
-                <Legend />
-                <Line
-                  type="monotone"
-                  dataKey="Citrus Soda"
-                  stroke="var(--accent-green)"
-                  strokeWidth={2}
-                  dot={{ r: 4 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="Berry Blast"
-                  stroke="var(--accent-blue)"
-                  strokeWidth={2}
-                  dot={{ r: 4 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+          {/* Visual Inspection & Charts */}
+          <div className="feature-grid section-block">
+            
+            {/* Visual Defect Map (CV Simulation) */}
+            <div className="chart-card">
+               <h3 className="chart-card-title"><Layers size={20}/> Defect Detection Map</h3>
+               <div style={{
+                  height: '300px', 
+                  width:'100%', 
+                  background: '#0a0a0a', 
+                  borderRadius: '12px', 
+                  position: 'relative', 
+                  overflow: 'hidden',
+                  border: '1px dashed var(--border-light)'
+               }}>
+                 <div style={{
+                   position: 'absolute', inset: 0, 
+                   backgroundImage: 'linear-gradient(45deg, #141414 25%, transparent 25%, transparent 75%, #141414 75%, #141414), linear-gradient(45deg, #141414 25%, transparent 25%, transparent 75%, #141414 75%, #141414)',
+                   backgroundSize: '20px 20px',
+                   backgroundPosition: '0 0, 10px 10px',
+                   opacity: 0.5
+                 }}></div>
+                 
+                 {/* Simulated Defect Boxes */}
+                 {data.defectsFound?.map((defect, i) => (
+                   <motion.div 
+                     key={i}
+                     initial={{ scale: 0 }} animate={{ scale: 1 }} delay={i * 0.2}
+                     style={{
+                       position: 'absolute',
+                       left: `${defect.x}%`, top: `${defect.y}%`,
+                       border: `2px solid ${defect.severity === 'Critical' ? 'var(--accent-alert)' : 'var(--accent-yellow)'}`,
+                       padding: '4px 8px',
+                       background: 'rgba(0,0,0,0.8)',
+                       borderRadius: '4px',
+                       fontSize: '0.7rem',
+                       color: '#fff',
+                       boxShadow: '0 0 15px rgba(0,0,0,0.5)'
+                     }}
+                   >
+                     {defect.type} ({defect.confidence}%)
+                   </motion.div>
+                 ))}
+                 
+                 <div style={{position:'absolute', bottom:10, left:10, fontSize:'0.7rem', color:'var(--text-dim)'}}>
+                   Live Feed: Camera 04
+                 </div>
+               </div>
+            </div>
 
-          {/* Sentiment + trends */}
-          <div className="chart-card sentiment-trends">
-            <h3 className="chart-card-title">
-              Social Sentiment & Trend Probabilities
-            </h3>
-            <div className="sentiment-trends-grid">
-              <div className="sentiment-pie">
-                <ResponsiveContainer width="100%" height={260}>
-                  <PieChart>
-                    <Pie
-                      data={sentimentData}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={60}
-                      outerRadius={90}
-                      paddingAngle={3}
-                    >
-                      {sentimentData.map((entry, index) => (
-                        <Cell
-                          key={`cell-${index}`}
-                          fill={
-                            SENTIMENT_COLORS[index % SENTIMENT_COLORS.length]
-                          }
-                        />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "var(--bg-glass)",
-                        border: "1px solid var(--border-color)",
-                        borderRadius: "8px",
-                      }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-                <div className="sentiment-legend">
-                  {sentimentData.map((item, index) => (
-                    <div key={item.name} className="sentiment-legend-item">
-                      <span
-                        className="sentiment-dot"
-                        style={{
-                          backgroundColor:
-                            SENTIMENT_COLORS[index % SENTIMENT_COLORS.length],
-                        }}
-                      />
-                      <span className="sentiment-label">
-                        {item.name} ({item.value}%)
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="trends-list">
-                <h4 className="chart-card-subtitle">Top Emerging Trends</h4>
-                <ul className="list-card">
-                  {trendsData.map((trend, index) => (
-                    <li key={index} className="list-card-item">
-                      <span className="list-card-item-name">
-                        {trend.name}
-                      </span>
-                      <span className="list-card-item-value">
-                        {typeof trend.probability === "number"
-                          ? `${trend.probability.toFixed(1)}%`
-                          : trend.probability || "—"}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            {/* Line Chart */}
+            <div className="chart-card">
+               <h3 className="chart-card-title">Trend: Defect Rate vs Yield</h3>
+               <div style={{height: '300px', width:'100%'}}>
+                 <ResponsiveContainer>
+                   <LineChart data={data.forecastSeries}>
+                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                     <XAxis dataKey="name" stroke="#666" fontSize={12} />
+                     <YAxis stroke="#666" fontSize={12} />
+                     <Tooltip contentStyle={{backgroundColor: '#0f160f', borderColor: '#333', borderRadius:'8px'}} />
+                     <Line type="monotone" dataKey="Citrus Soda" name="Defect Rate (%)" stroke="#ff6b6b" strokeWidth={2} dot={{r:4}} />
+                     <Line type="monotone" dataKey="Berry Blast" name="Yield (%)" stroke="#34d399" strokeWidth={2} dot={{r:4}} />
+                   </LineChart>
+                 </ResponsiveContainer>
+               </div>
             </div>
           </div>
 
-          {/* Price/promo + competitor + alerts + recos */}
-          <div className="chart-card">
-            <h3 className="chart-card-title">
-              Price & Promotion Insights, Competitors & Alerts
-            </h3>
-            <div className="dashboard-secondary-grid">
-              <div>
-                <h4 className="chart-card-subtitle">
-                  Price & Promotion Insights
-                </h4>
+          {/* Detailed Insights */}
+          <div className="feature-grid">
+             <div className="info-card">
+                <h3 className="chart-card-title">Telemetry & QA</h3>
+                <ul className="list-card" style={{marginBottom: '1.5rem'}}>
+                   {data.sensorTelemetry?.map((s, i) => (
+                     <li key={i} className="list-card-item" style={{display:'flex', justifyContent:'space-between', padding:'0.5rem 0', borderBottom:'1px solid var(--border-light)'}}>
+                       <span style={{color: 'var(--text-secondary)'}}>{s.name}</span>
+                       <span style={{color: s.status === 'Normal' ? 'var(--accent-green)' : 'var(--accent-alert)', fontWeight:'bold'}}>
+                         {s.value}
+                       </span>
+                     </li>
+                   ))}
+                </ul>
+                <h4 className="chart-card-subtitle">Recommendations</h4>
                 <ul className="reasoning-list">
-                  {priceInsights.map((p, idx) => (
-                    <li key={idx}>
-                      <strong>{p.scenario}</strong>{" "}
-                      {typeof p.expectedLiftPercent === "number" &&
-                        `→ ~${p.expectedLiftPercent.toFixed(1)}% lift.`}{" "}
-                      {p.notes}
-                    </li>
-                  ))}
+                   {data.qaRecommendations?.map((rec, i) => (
+                     <li key={i} style={{marginBottom: '0.5rem', fontSize:'0.9rem'}}>→ {rec}</li>
+                   ))}
                 </ul>
-              </div>
-              <div>
-                <h4 className="chart-card-subtitle">
-                  Competitor & Market Snapshot
-                </h4>
-                <ul className="reasoning-list">
-                  {competitorInsights.map((c, idx) => (
-                    <li key={idx}>
-                      <strong>{c.event}</strong> — {c.impact}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+             </div>
 
-            <div style={{ marginTop: "1.5rem" }}>
-              <h4 className="chart-card-subtitle">Alerts & Actions</h4>
-              <ul className="reasoning-list">
-                {alerts.map((a, idx) => (
-                  <li key={idx}>{a}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div style={{ marginTop: "1.5rem" }}>
-              <h4 className="chart-card-subtitle">
-                Recommended Actions (AI)
-              </h4>
-              <ul className="reasoning-list">
-                {recommendationsData.map((r, idx) => (
-                  <li key={idx}>{r}</li>
-                ))}
-              </ul>
+             <div className="chart-card">
+               <h3 className="chart-card-title">Batch Status</h3>
+               <div style={{height: '200px', width:'100%'}}>
+                 <ResponsiveContainer>
+                   <PieChart>
+                     <Pie data={data.sentimentBreakdown} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} innerRadius={40}>
+                       {data.sentimentBreakdown.map((entry, index) => (
+                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                       ))}
+                     </Pie>
+                     <Tooltip contentStyle={{backgroundColor: '#0f160f', borderColor: '#333', borderRadius:'8px'}} />
+                   </PieChart>
+                 </ResponsiveContainer>
+               </div>
+               <div style={{textAlign:'center', color:'var(--text-dim)', fontSize:'0.8rem', marginTop:'0.5rem'}}>
+                 Current Batch Distribution
+               </div>
             </div>
           </div>
-        </motion.div>
+        </>
       )}
     </motion.div>
   );

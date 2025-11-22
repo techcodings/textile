@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200">
+  <defs>
+    <pattern id="weave" width="40" height="40" patternUnits="userSpaceOnUse">
+      <rect width="40" height="40" fill="#d9d5c7"/>
+      <rect width="40" height="8" y="6" fill="#e8e4d7" opacity="0.85"/>
+      <rect width="40" height="8" y="20" fill="#ede8dc" opacity="0.9"/>
+      <rect width="40" height="8" y="32" fill="#e8e4d7" opacity="0.85"/>
+      <rect width="8" height="40" x="6" fill="#e8e4d7" opacity="0.85"/>
+      <rect width="8" height="40" x="20" fill="#ede8dc" opacity="0.9"/>
+      <rect width="8" height="40" x="32" fill="#e8e4d7" opacity="0.85"/>
+    </pattern>
+    <filter id="blur">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+
+  <!-- Cloth background -->
+  <rect width="1600" height="1200" fill="#cfc9b5"/>
+  <rect width="1600" height="1200" fill="url(#weave)" opacity="0.7"/>
+
+  <!-- Subtle vignette -->
+  <rect width="1600" height="1200" fill="url(#vignette)" opacity="0.15"/>
+  <radialGradient id="vignette" cx="50%" cy="50%" r="75%">
+    <stop offset="60%" stop-color="#000" stop-opacity="0"/>
+    <stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+
+  <!-- Stains -->
+  <g fill="#7a4d28" opacity="0.78" filter="url(#blur)">
+    <ellipse cx="520" cy="620" rx="180" ry="120"/>
+    <ellipse cx="1100" cy="430" rx="150" ry="90"/>
+  </g>
+  <g fill="#5d3a1d" opacity="0.55">
+    <path d="M430 520c120 40 140 110 60 150s-190-15-150-90 60-100 90-60z"/>
+    <path d="M980 350c90-10 150 40 140 110s-120 70-170 20 10-120 30-130z"/>
+  </g>
+  <g fill="#a76a3c" opacity="0.35">
+    <ellipse cx="520" cy="620" rx="230" ry="150"/>
+    <ellipse cx="1100" cy="430" rx="190" ry="120"/>
+  </g>
+
+  <!-- Drips -->
+  <g fill="#6b4224" opacity="0.7">
+    <rect x="430" y="680" width="22" height="90" rx="12"/>
+    <rect x="470" y="700" width="16" height="70" rx="10"/>
+    <rect x="1120" y="500" width="18" height="80" rx="10"/>
+  </g>
+
+  <!-- Fiber imperfections -->
+  <g stroke="#b5ae9c" stroke-width="2" opacity="0.6">
+    <path d="M200 400c60 40 160 60 260 10"/>
+    <path d="M300 900c90-20 170-10 220 20"/>
+    <path d="M1000 900c110-30 200-10 270 18"/>
+  </g>
+</svg>
